@@ -130,6 +130,36 @@ class Transactions(unittest.TestCase):
         self.assertEqual(calls[-1], ['sudo', 'pacman', '-U', '--', str(artifact)])
         self.assertEqual(w.Store(self.store.path).data[str(self.checkout)]['installed'], approved)
 
+    def test_optional_debug_output(self):
+        approved, _ = self.package.review()
+        artifact, calls, execute, metadata = self.fake_build()
+        debug = self.root / 'suite-debug-1-1-any.pkg.tar.zst'
+        metadata.stdout += f'{debug}\n'
+        info = subprocess.CompletedProcess([], 0, 'pkgbase = suite\npkgname = app\n', '')
+        with (patch.object(self.package, 'prepare'), patch.object(self.store, 'save'),
+              patch.object(w.subprocess, 'run', execute),
+              patch.object(w, 'run', side_effect=[metadata, info] * 4),
+              patch('builtins.input', return_value='y')):
+            w.build_install(self.package, approved, self.store)
+            self.assertEqual(calls[-1], ['sudo', 'pacman', '-U', '--', str(artifact)])
+            debug.touch()
+            w.build_install(self.package, approved, self.store)
+            self.assertEqual(calls[-1], ['sudo', 'pacman', '-U', '--', str(artifact)])
+            w.build_install(self.package, approved, self.store, install_debug=True)
+            self.assertEqual(calls[-1], ['sudo', 'pacman', '-U', '--', str(artifact), str(debug)])
+            info.stdout += 'pkgname = suite-debug\n'
+            w.build_install(self.package, approved, self.store)
+            self.assertEqual(calls[-1], ['sudo', 'pacman', '-U', '--', str(artifact), str(debug)])
+
+    def test_missing_declared_debug_split_refuses_install(self):
+        approved, _ = self.package.review()
+        _, calls, execute, metadata = self.fake_build()
+        metadata.stdout += 'suite-debug-1-1-any.pkg.tar.zst\n'
+        info = subprocess.CompletedProcess([], 0, 'pkgbase = suite\npkgname = app\npkgname = suite-debug\n', '')
+        with patch.object(self.package, 'prepare'), patch.object(w.subprocess, 'run', execute), patch.object(w, 'run', side_effect=[metadata, info]), self.assertRaises(w.Error):
+            w.build_install(self.package, approved, self.store)
+        self.assertEqual(len(calls), 1)
+
     def test_skip_and_failed_install_never_save_state(self):
         approved, _ = self.package.review()
         _, calls, execute, metadata = self.fake_build(install_code=1)
