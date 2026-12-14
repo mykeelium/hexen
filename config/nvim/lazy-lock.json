@@ -223,6 +223,10 @@
     "branch": "master",
     "commit": "0fcc83805ad11cf714a949c98c605ed717e0b83e"
   },
+  "omnisharp-extended-lsp.nvim": {
+    "branch": "main",
+    "commit": "51e407a46ddb15e49727139b5b1ae3650cd6a069"
+  },
   "persistence.nvim": {
     "branch": "main",
     "commit": "b20b2a7887bd39c1a356980b45e03250f3dce49c"

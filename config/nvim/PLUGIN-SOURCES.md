@@ -60,6 +60,7 @@ This lockfile is the union of the local Omarchy Neovim package and the owner Bas
 | `nvim-ts-autotag` | [windwp/nvim-ts-autotag](https://github.com/windwp/nvim-ts-autotag) | `88c1453db4ba7dd24131086fe51fdf74e587d275` |
 | `nvim-web-devicons` | [nvim-tree/nvim-web-devicons](https://github.com/nvim-tree/nvim-web-devicons) | `737cf6c657898d0c697311d79d361288a1343d50` |
 | `oil.nvim` | [stevearc/oil.nvim](https://github.com/stevearc/oil.nvim) | `0fcc83805ad11cf714a949c98c605ed717e0b83e` |
+| `omnisharp-extended-lsp.nvim` | [Hoffs/omnisharp-extended-lsp.nvim](https://github.com/Hoffs/omnisharp-extended-lsp.nvim) | `51e407a46ddb15e49727139b5b1ae3650cd6a069` |
 | `persistence.nvim` | [folke/persistence.nvim](https://github.com/folke/persistence.nvim) | `b20b2a7887bd39c1a356980b45e03250f3dce49c` |
 | `plenary.nvim` | [nvim-lua/plenary.nvim](https://github.com/nvim-lua/plenary.nvim) | `74b06c6c75e4eeb3108ec01852001636d85a932b` |
 | `retro-82.nvim` | [OldJobobo/retro-82.nvim](https://github.com/OldJobobo/retro-82.nvim) | `8f81d59140b0a1a07e14b095f113b7883401eb35` |

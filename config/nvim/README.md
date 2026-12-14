@@ -36,7 +36,14 @@ nvim --headless '+lua dofile(vim.fn.stdpath("config") .. "/setup.lua")' +qa
 nvim
 ```
 
-The combined lockfile contains 71 repositories and pins. Shared repositories use Omarchy’s package lock revision; Base-only repositories keep their imported Base revision. See [PLUGIN-SOURCES.md](PLUGIN-SOURCES.md). `setup.lua` is the explicit installer for the listed Treesitter parsers and five Mason tools. Mason’s automatic tool list is cleared so normal startup does not install language servers; tools are installed only when `setup.lua` is run. Treesitter follows LazyVim’s configured parser behavior.
+The combined lockfile contains 72 repositories and pins. Shared repositories use Omarchy’s package lock revision; Base-only repositories keep their imported Base revision. See [PLUGIN-SOURCES.md](PLUGIN-SOURCES.md). `setup.lua` is the explicit installer for the listed Treesitter parsers and four Mason tools. Mason’s automatic tool list is cleared so normal startup does not install language servers; tools are installed only when `setup.lua` is run. Treesitter follows LazyVim’s configured parser behavior.
+
+For C# navigation, install the [OmniSharp 2.0.0 release](https://github.com/OmniSharp/omnisharp-roslyn/releases/tag/v2.0.0)
+for your platform and make `OmniSharp` available on `PATH`. On Linux, keep the
+archive contents together and symlink its executable from `~/.local/bin`.
+The Linux x64 release uses the .NET 10 runtime. In a C# file, `gd` jumps to the
+definition through the pinned OmniSharp extension and `gy` uses LazyVim's
+type-definition mapping.
 
 Mason and parser artifacts are separately downloaded upstream and are not fixed by the plugin lockfile. Their versions and build sources should be reviewed when changing setup. Plugins can execute code as the desktop user.
 
