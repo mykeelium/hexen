@@ -29,12 +29,11 @@ hl.window_rule({
 	center = true,
 	size = { "monitor_w*0.68", "monitor_h*0.76" },
 })
--- Keep Zoom's hover toolbar out of tiling and avoid automatic focus changes.
+-- Keep Zoom's sharing toolbar floating and let it receive pointer focus.
 hl.window_rule({
 	match = { class = "^zoom$", title = "^annotate_toolbar$" },
 	float = true,
 	no_initial_focus = true,
-	no_follow_mouse = true,
 	focus_on_activate = false,
 	no_anim = true,
 	decorate = false,

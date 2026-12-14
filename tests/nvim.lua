@@ -20,7 +20,8 @@ for _, language in ipairs({'c', 'c_sharp', 'lua', 'go', 'gosum', 'gomod', 'vim',
   local ok, loaded = pcall(vim.treesitter.language.add, language)
   assert(ok and loaded, 'Configured parser missing: ' .. language)
 end
-for _, tool in ipairs({'lua-language-server', 'OmniSharp', 'gopls', 'basedpyright', 'ruff'}) do
+assert(vim.fn.executable('OmniSharp') == 1, 'OmniSharp must be installed on PATH (see config/nvim/README.md)')
+for _, tool in ipairs({'lua-language-server', 'gopls', 'basedpyright', 'ruff'}) do
   assert(vim.fn.executable(vim.fn.stdpath('data') .. '/mason/bin/' .. tool) == 1, 'Language tool missing: ' .. tool)
 end
 assert(vim.fn.executable('dlv') == 1, 'Go debugger missing')
