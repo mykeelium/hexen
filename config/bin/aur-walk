@@ -182,7 +182,7 @@ def terminal(screen):
         screen.clear()
 
 
-def build_install(package, approved, store):
+def build_install(package, approved, store, *, install_debug=False):
     package.prepare(approved)
     print(f'\nBuilding {package.name} as {getpass.getuser()}.')
     print('makepkg --syncdeps --cleanbuild --force --log')
@@ -193,9 +193,19 @@ def build_install(package, approved, store):
     # PKGDEST and split packages are resolved by makepkg, after approval only.
     paths = run(['makepkg', '--packagelist'], package.path).stdout.splitlines()
     artifacts = [(package.path / p).resolve() for p in paths if p.strip()]
+    # makepkg lists its generated debug package last even when there are no symbols.
+    if len(artifacts) > 1:
+        name = artifacts[-1].name.rsplit('-', 3)[0]
+        if name.endswith('-debug'):
+            info = run(['makepkg', '--printsrcinfo'], package.path).stdout
+            fields = {line.strip() for line in info.splitlines()}
+            base = name.removesuffix('-debug')
+            generated = f'pkgbase = {base}' in fields and f'pkgname = {name}' not in fields
+            if generated and (not install_debug or not artifacts[-1].exists()):
+                artifacts.pop()
     if not artifacts or any(not p.is_file() for p in artifacts):
         raise Error('Expected package artifacts are missing; refusing installation.')
-    print('\nBuilt packages (including split/debug packages):')
+    print('\nPackages selected for installation:')
     for artifact in artifacts:
         print('  ' + str(artifact))
     if input('\nInstall these packages with sudo pacman -U? [y/N] ').strip().lower() != 'y':
@@ -262,11 +272,11 @@ def action(screen, function):
         input('\nPress Enter to return to AUR Walk…')
 
 
-def review_build(screen, package, store):
+def review_build(screen, package, store, install_debug):
     approved, content = package.review()
     if viewer(screen, f'Review {package.name}', content, approve=True):
         # Explicit approval in the review screen; pacman installation has its own prompt.
-        action(screen, lambda: build_install(package, approved, store))
+        action(screen, lambda: build_install(package, approved, store, install_debug=install_debug))
 
 
 def update_local(screen, package, config):
@@ -291,6 +301,9 @@ def update_local(screen, package, config):
 
 
 def tui(screen, packages, store, config):
+    install_debug = config.get('install_debug', False)
+    if not isinstance(install_debug, bool):
+        raise Error('install_debug must be true or false.')
     curses.curs_set(0)
     selected = 0
     message = 'Fetch first, then review each recipe. No recipe is executed during fetch or review.'
@@ -325,14 +338,14 @@ def tui(screen, packages, store, config):
                             continue
                         if p.status.startswith('current'):
                             continue
-                        review_build(screen, p, store)
+                        review_build(screen, p, store, install_debug)
                 message = 'Fetch complete. Select a recipe and press r. Failed fetch details appear in review.'
             elif key in (ord('r'), 10, 13):
                 p = packages[selected]
                 if p.status == 'fetch failed':
                     viewer(screen, p.name, p.note)
                 else:
-                    review_build(screen, p, store)
+                    review_build(screen, p, store, install_debug)
             elif key == ord('u'):
                 update_local(screen, packages[selected], config)
         except (Error, OSError) as exc:

@@ -216,6 +216,11 @@ before rerunning provisioning. No recovery command is executed by provisioning.
   Fetch with **f**, review with **r**, approve build with **b**, or walk pending
   recipes with **w**. Installation asks separately. Recipe review does not
   review downloaded upstream source; AUR dependencies require separate handling.
+  By default, aur-walk skips automatically generated debug packages during
+  installation. To include them when available, set `install_debug = true` at
+  the top of `~/.config/aur-walk/config.toml`, before any table headers.
+  Explicitly declared split packages are always included. This setting affects
+  installation only. It leaves existing debug packages installed.
   Optional local updaters belong in `[local_updates]` as explicit argv arrays;
   no machine-specific updater is enabled by default.
 - `gh-stack-hard-reset --dry-run` previews replacing the local published stack
